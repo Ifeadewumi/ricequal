@@ -1,29 +1,27 @@
 {
   "expo": {
-    "name": "My App",
-    "slug": "my-app",
+    "name": "RiceQual",
+    "slug": "ricequal",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
-    "userInterfaceStyle": "automatic",
+    "scheme": "ricequal",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#1B7A4A"
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.myapp"
+      "bundleIdentifier": "com.ricequal"
     },
     "android": {
-      "package": "com.myapp",
+      "package": "com.ricequal",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#1B7A4A",
+        "foregroundImage": "./assets/images/icon.png"
       }
     },
     "web": {
@@ -37,7 +35,19 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow RiceQual to access your camera to photograph rice samples for quality assessment."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow RiceQual to access your location to geo-tag quality assessments."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
