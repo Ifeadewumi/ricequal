@@ -11,7 +11,7 @@ import { exportCSV } from '@/lib/export';
 
 export default function HistoryScreen() {
   const insets = useSafeAreaInsets();
-  const { scans } = useApp();
+  const { scans, removeScan, clearScans } = useApp();
   const webTopInset = Platform.OS === 'web' ? 67 : 0;
   const webBottomInset = Platform.OS === 'web' ? 34 : 0;
 
@@ -29,6 +29,42 @@ export default function HistoryScreen() {
     }
   }
 
+  function handleDeleteScan(id: string, grade: string) {
+    Alert.alert(
+      'Delete Scan',
+      `Remove this ${grade} scan from history?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            await removeScan(id);
+            if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          },
+        },
+      ]
+    );
+  }
+
+  function handleClearAll() {
+    Alert.alert(
+      'Clear All Scans',
+      `Delete all ${scans.length} scans? This cannot be undone.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear All',
+          style: 'destructive',
+          onPress: async () => {
+            await clearScans();
+            if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          },
+        },
+      ]
+    );
+  }
+
   function renderScanItem({ item }: { item: ScanResult }) {
     const gradeColor = getGradeColor(item.derived.millingGrade);
     const date = new Date(item.timestamp);
@@ -37,6 +73,7 @@ export default function HistoryScreen() {
       <Pressable
         style={({ pressed }) => [styles.scanCard, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
         onPress={() => { router.push({ pathname: '/results/[id]', params: { id: item.id } }); if (Platform.OS !== 'web') Haptics.selectionAsync(); }}
+        onLongPress={() => handleDeleteScan(item.id, item.derived.millingGrade)}
       >
         <View style={styles.scanCardLeft}>
           <Image source={{ uri: item.imageUri }} style={styles.scanThumb} contentFit="cover" />
@@ -71,6 +108,15 @@ export default function HistoryScreen() {
           <Ionicons name="download-outline" size={18} color={Colors.primary} />
           <Text style={styles.exportText}>CSV</Text>
         </Pressable>
+        {scans.length > 0 ? (
+          <Pressable
+            style={({ pressed }) => [styles.clearButton, pressed && { opacity: 0.8 }]}
+            onPress={handleClearAll}
+            testID="clear-all-button"
+          >
+            <Ionicons name="trash-outline" size={18} color={Colors.error} />
+          </Pressable>
+        ) : null}
       </View>
 
       <FlatList
@@ -127,6 +173,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: 'Inter_600SemiBold',
     color: Colors.primary,
+  },
+  clearButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: Colors.errorLight,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   listContent: {
     paddingHorizontal: 20,

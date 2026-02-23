@@ -115,3 +115,13 @@ export async function getScanById(id: string): Promise<ScanResult | null> {
   const scans = await getScans();
   return scans.find(s => s.id === id) || null;
 }
+
+export async function deleteScan(id: string): Promise<void> {
+  const scans = await getScans();
+  const filtered = scans.filter(s => s.id !== id);
+  await AsyncStorage.setItem(SCANS_KEY, JSON.stringify(filtered));
+}
+
+export async function clearAllScans(): Promise<void> {
+  await AsyncStorage.removeItem(SCANS_KEY);
+}
