@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  View, Text, TextInput, Pressable, ScrollView, StyleSheet, Platform, Switch,
+  View, Text, TextInput, Pressable, StyleSheet, Platform, Switch,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import * as Haptics from 'expo-haptics';
 import Colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import { UserProfile } from '@/lib/storage';
+import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 
 const ROLES: UserProfile['role'][] = ['Farmer', 'Trader', 'Miller', 'Quality Inspector', 'Other'];
 
@@ -59,7 +60,7 @@ export default function SignUpScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + webTopInset }]}>
-      <ScrollView
+      <KeyboardAwareScrollViewCompat
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -151,7 +152,7 @@ export default function SignUpScreen() {
         </Pressable>
 
         <View style={{ height: insets.bottom + 20 }} />
-      </ScrollView>
+      </KeyboardAwareScrollViewCompat>
     </View>
   );
 }
