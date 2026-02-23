@@ -11,7 +11,10 @@ export async function analyzeImage(imageUri: string, latitude?: number, longitud
   const longGrains = Math.floor(remaining * (0.5 + Math.random() * 0.45));
   const mediumGrains = remaining - longGrains;
 
-  const rawMetrics: RawMetrics = {
+  const avgLength = parseFloat((5.5 + Math.random() * 2.5).toFixed(2));
+  const avgWidth = parseFloat((1.8 + Math.random() * 1.2).toFixed(2));
+
+  const metrics: RawMetrics = {
     totalGrains,
     brokenGrains,
     longGrains,
@@ -21,15 +24,15 @@ export async function analyzeImage(imageUri: string, latitude?: number, longitud
     redPct: parseFloat((Math.random() * 12).toFixed(1)),
     yellowPct: parseFloat((Math.random() * 8).toFixed(1)),
     greenPct: parseFloat((Math.random() * 10).toFixed(1)),
-    avgLength: parseFloat((5.5 + Math.random() * 2.5).toFixed(2)),
-    avgWidth: parseFloat((1.8 + Math.random() * 1.2).toFixed(2)),
-    lwr: parseFloat((1.8 + Math.random() * 2.0).toFixed(2)),
+    avgLength,
+    avgWidth,
+    lwr: parseFloat((avgLength / avgWidth).toFixed(2)),
     cielabL: parseFloat((60 + Math.random() * 30).toFixed(1)),
     cielabA: parseFloat((-2 + Math.random() * 6).toFixed(1)),
     cielabB: parseFloat((8 + Math.random() * 15).toFixed(1)),
   };
 
-  const derived = deriveClassifications(rawMetrics);
+  const derived = deriveClassifications(metrics);
 
   return {
     id: Crypto.randomUUID(),
@@ -37,7 +40,7 @@ export async function analyzeImage(imageUri: string, latitude?: number, longitud
     timestamp: new Date().toISOString(),
     latitude,
     longitude,
-    rawMetrics,
+    rawMetrics: metrics,
     derived,
     modelVersion: MODEL_VERSION,
   };
