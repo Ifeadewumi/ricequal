@@ -36,6 +36,8 @@ export default function HomeScreen() {
           style={({ pressed }) => [styles.scanButton, pressed && styles.scanButtonPressed]}
           onPress={() => { router.push('/(tabs)/capture'); if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); }}
           testID="new-scan-button"
+          accessibilityRole="button"
+          accessibilityLabel="New Quality Scan. Photograph a rice sample for instant analysis"
         >
           <View style={styles.scanButtonIcon}>
             <Ionicons name="camera" size={28} color={Colors.surface} />
@@ -81,7 +83,7 @@ export default function HomeScreen() {
           <View style={styles.recentSection}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Recent Scans</Text>
-              <Pressable onPress={() => router.push('/(tabs)/history')}>
+              <Pressable onPress={() => router.push('/(tabs)/history')} accessibilityRole="link" accessibilityLabel="See all scans">
                 <Text style={styles.seeAllText}>See all</Text>
               </Pressable>
             </View>
@@ -93,6 +95,8 @@ export default function HomeScreen() {
                   key={scan.id}
                   style={({ pressed }) => [styles.recentCard, pressed && { opacity: 0.8 }]}
                   onPress={() => router.push({ pathname: '/results/[id]', params: { id: scan.id } })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${scan.derived.millingGrade} scan, ${scan.derived.grainLengthClass}, ${scan.rawMetrics.totalGrains} grains`}
                 >
                   <View style={[styles.gradeDot, { backgroundColor: gradeColor }]} />
                   <View style={styles.recentCardContent}>

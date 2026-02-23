@@ -116,6 +116,8 @@ export default function InfoScreen() {
         <Pressable
           style={({ pressed }) => [styles.logoutButton, pressed && { opacity: 0.85 }]}
           onPress={handleLogout}
+          accessibilityRole="button"
+          accessibilityLabel="Log out and clear profile"
           testID="logout-button"
         >
           <Ionicons name="log-out-outline" size={20} color={Colors.error} />

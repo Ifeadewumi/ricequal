@@ -72,6 +72,8 @@ export default function HistoryScreen() {
         style={({ pressed }) => [styles.scanCard, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
         onPress={() => { router.push({ pathname: '/results/[id]', params: { id: item.id } }); if (Platform.OS !== 'web') Haptics.selectionAsync(); }}
         onLongPress={() => handleDeleteScan(item.id, item.derived.millingGrade)}
+        accessibilityRole="button"
+        accessibilityLabel={`${item.derived.millingGrade} scan, ${item.rawMetrics.totalGrains} grains. Long press to delete`}
       >
         <View style={styles.scanCardLeft}>
           <Image source={{ uri: item.imageUri }} style={styles.scanThumb} contentFit="cover" />
@@ -102,6 +104,8 @@ export default function HistoryScreen() {
           style={({ pressed }) => [styles.exportButton, pressed && { opacity: 0.8 }]}
           onPress={handleExport}
           testID="export-csv-button"
+          accessibilityRole="button"
+          accessibilityLabel="Export scan history as CSV"
         >
           <Ionicons name="download-outline" size={18} color={Colors.primary} />
           <Text style={styles.exportText}>CSV</Text>
@@ -111,6 +115,8 @@ export default function HistoryScreen() {
             style={({ pressed }) => [styles.clearButton, pressed && { opacity: 0.8 }]}
             onPress={handleClearAll}
             testID="clear-all-button"
+            accessibilityRole="button"
+            accessibilityLabel="Clear all scan history"
           >
             <Ionicons name="trash-outline" size={18} color={Colors.error} />
           </Pressable>

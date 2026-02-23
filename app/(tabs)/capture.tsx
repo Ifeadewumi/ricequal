@@ -141,6 +141,8 @@ export default function CaptureScreen() {
             style={({ pressed }) => [styles.captureBtn, pressed && { opacity: 0.8, transform: [{ scale: 0.97 }] }]}
             onPress={takePhoto}
             testID="camera-button"
+            accessibilityRole="button"
+            accessibilityLabel="Take photo of rice sample"
           >
             <View style={styles.captureBtnIcon}>
               <Ionicons name="camera" size={26} color={Colors.primary} />
@@ -151,6 +153,8 @@ export default function CaptureScreen() {
             style={({ pressed }) => [styles.captureBtn, pressed && { opacity: 0.8, transform: [{ scale: 0.97 }] }]}
             onPress={pickFromGallery}
             testID="gallery-button"
+            accessibilityRole="button"
+            accessibilityLabel="Select image from gallery"
           >
             <View style={styles.captureBtnIcon}>
               <Ionicons name="images" size={26} color={Colors.primary} />
@@ -170,6 +174,8 @@ export default function CaptureScreen() {
                   key={img.id}
                   style={[styles.thumbnail, selectedId === img.id && styles.thumbnailSelected]}
                   onPress={() => { setSelectedId(img.id); if (Platform.OS !== 'web') Haptics.selectionAsync(); }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Select image ${images.indexOf(img) + 1}${selectedId === img.id ? ', currently selected' : ''}`}
                 >
                   <Image source={{ uri: img.uri }} style={styles.thumbnailImage} contentFit="cover" />
                   {selectedId === img.id ? (
@@ -181,6 +187,8 @@ export default function CaptureScreen() {
                     style={styles.removeBadge}
                     onPress={(e) => { e.stopPropagation(); removeImage(img.id); }}
                     hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove image ${images.indexOf(img) + 1}`}
                   >
                     <Ionicons name="close-circle" size={20} color={Colors.error} />
                   </Pressable>
@@ -217,6 +225,8 @@ export default function CaptureScreen() {
             onPress={handleAnalyze}
             disabled={analyzing}
             testID="analyze-button"
+            accessibilityRole="button"
+            accessibilityLabel={analyzing ? 'Analyzing rice sample' : 'Analyze selected rice sample'}
           >
             {analyzing ? (
               <ActivityIndicator color={Colors.surface} size="small" />

@@ -83,7 +83,8 @@ export default function SignUpScreen() {
               value={fullName}
               onChangeText={(t) => { setFullName(t); if (errors.name) setErrors(prev => ({ ...prev, name: undefined })); }}
               autoCapitalize="words"
-              testID="name-input"
+              accessibilityLabel="Enter your full name"
+              testID="fullname-input"
             />
             {errors.name ? <Text style={styles.errorText}>{errors.name}</Text> : null}
           </View>
@@ -97,6 +98,9 @@ export default function SignUpScreen() {
                   style={[styles.roleChip, role === r && styles.roleChipActive]}
                   onPress={() => { setRole(r); if (errors.role) setErrors(prev => ({ ...prev, role: undefined })); if (Platform.OS !== 'web') Haptics.selectionAsync(); }}
                   testID={`role-${r}`}
+                  accessibilityRole="radio"
+                  accessibilityLabel={r}
+                  accessibilityState={{ selected: role === r }}
                 >
                   <Text style={[styles.roleText, role === r && styles.roleTextActive]}>{r}</Text>
                 </Pressable>
@@ -113,6 +117,7 @@ export default function SignUpScreen() {
               placeholderTextColor={Colors.textTertiary}
               value={organisation}
               onChangeText={setOrganisation}
+              accessibilityLabel="Enter your organisation name, optional"
               testID="org-input"
             />
           </View>
@@ -131,6 +136,7 @@ export default function SignUpScreen() {
                 trackColor={{ false: Colors.border, true: Colors.primaryLight }}
                 thumbColor={disclaimerAccepted ? Colors.primary : Colors.textTertiary}
                 testID="disclaimer-switch"
+                accessibilityLabel="Disclaimer acceptance switch"
               />
             </View>
             {errors.disclaimer ? <Text style={styles.errorText}>{errors.disclaimer}</Text> : null}
@@ -145,7 +151,9 @@ export default function SignUpScreen() {
           ]}
           onPress={handleSubmit}
           disabled={submitting}
-          testID="submit-button"
+          testID="signup-button"
+          accessibilityRole="button"
+          accessibilityLabel="Create profile and get started"
         >
           <Text style={styles.submitText}>{submitting ? 'Setting up...' : 'Get Started'}</Text>
           {!submitting && <Ionicons name="arrow-forward" size={20} color={Colors.surface} />}
