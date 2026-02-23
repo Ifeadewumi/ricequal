@@ -36,7 +36,7 @@ export interface ScanResult {
   modelVersion: string;
 }
 
-export const MODEL_VERSION = 'UNIDO-AR-v1.0-Stub (ONNX models pending)';
+export const MODEL_VERSION = 'UNIDO_FINAL1_v1';
 
 export function classifyMillingGrade(brokenPct: number): DerivedClassifications['millingGrade'] {
   if (brokenPct < 5) return 'Premium';
@@ -108,5 +108,9 @@ export function getGradeColor(grade: DerivedClassifications['millingGrade']): st
     case 'Grade 2': return '#F59E0B';
     case 'Grade 3': return '#DC2626';
     case 'Below Grade': return '#6B7280';
+    default: {
+      const _exhaustiveCheck: never = grade;
+      return '#6B7280';
+    }
   }
 }

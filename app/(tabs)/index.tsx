@@ -1,6 +1,6 @@
 import { View, Text, Pressable, StyleSheet, Platform, ScrollView } from 'react-native';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppInsets } from '@/lib/useAppInsets';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import Colors from '@/constants/colors';
@@ -8,20 +8,18 @@ import { useApp } from '@/contexts/AppContext';
 import { getGradeColor } from '@/lib/classification';
 
 export default function HomeScreen() {
-  const insets = useSafeAreaInsets();
+  const { topInset, bottomInset } = useAppInsets();
   const { profile, scans } = useApp();
-  const webTopInset = Platform.OS === 'web' ? 67 : 0;
-  const webBottomInset = Platform.OS === 'web' ? 34 : 0;
 
   const firstName = profile?.fullName?.split(' ')[0] || 'User';
   const recentScans = scans.slice(0, 3);
   const totalScans = scans.length;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + webTopInset }]}>
+    <View style={[styles.container, { paddingTop: topInset }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + webBottomInset }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + bottomInset }]}
       >
         <View style={styles.greetingSection}>
           <View>
@@ -38,6 +36,8 @@ export default function HomeScreen() {
           style={({ pressed }) => [styles.scanButton, pressed && styles.scanButtonPressed]}
           onPress={() => { router.push('/(tabs)/capture'); if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); }}
           testID="new-scan-button"
+          accessibilityRole="button"
+          accessibilityLabel="New Quality Scan. Photograph a rice sample for instant analysis"
         >
           <View style={styles.scanButtonIcon}>
             <Ionicons name="camera" size={28} color={Colors.surface} />
@@ -83,7 +83,7 @@ export default function HomeScreen() {
           <View style={styles.recentSection}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Recent Scans</Text>
-              <Pressable onPress={() => router.push('/(tabs)/history')}>
+              <Pressable onPress={() => router.push('/(tabs)/history')} accessibilityRole="link" accessibilityLabel="See all scans">
                 <Text style={styles.seeAllText}>See all</Text>
               </Pressable>
             </View>
@@ -95,6 +95,8 @@ export default function HomeScreen() {
                   key={scan.id}
                   style={({ pressed }) => [styles.recentCard, pressed && { opacity: 0.8 }]}
                   onPress={() => router.push({ pathname: '/results/[id]', params: { id: scan.id } })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${scan.derived.millingGrade} scan, ${scan.derived.grainLengthClass}, ${scan.rawMetrics.totalGrains} grains`}
                 >
                   <View style={[styles.gradeDot, { backgroundColor: gradeColor }]} />
                   <View style={styles.recentCardContent}>

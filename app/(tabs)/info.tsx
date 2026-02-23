@@ -1,6 +1,6 @@
 import { View, Text, Pressable, StyleSheet, Platform, ScrollView, Alert } from 'react-native';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppInsets } from '@/lib/useAppInsets';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import Colors from '@/constants/colors';
@@ -12,10 +12,8 @@ const DISCLAIMER = 'This tool is intended for indicative, field-level quality as
 const IP_NOTICE = 'Intellectual property for the solution is co-owned by UNIDO and AfricaRice.';
 
 export default function InfoScreen() {
-  const insets = useSafeAreaInsets();
+  const { topInset, bottomInset } = useAppInsets();
   const { profile, logout } = useApp();
-  const webTopInset = Platform.OS === 'web' ? 67 : 0;
-  const webBottomInset = Platform.OS === 'web' ? 34 : 0;
 
   async function handleLogout() {
     Alert.alert(
@@ -37,10 +35,10 @@ export default function InfoScreen() {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + webTopInset }]}>
+    <View style={[styles.container, { paddingTop: topInset }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + webBottomInset }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + bottomInset }]}
       >
         <Text style={styles.title}>App Info</Text>
 
@@ -118,6 +116,8 @@ export default function InfoScreen() {
         <Pressable
           style={({ pressed }) => [styles.logoutButton, pressed && { opacity: 0.85 }]}
           onPress={handleLogout}
+          accessibilityRole="button"
+          accessibilityLabel="Log out and clear profile"
           testID="logout-button"
         >
           <Ionicons name="log-out-outline" size={20} color={Colors.error} />

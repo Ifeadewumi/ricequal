@@ -2,7 +2,7 @@ import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { Tabs, Redirect } from "expo-router";
 import { NativeTabs, Icon, Label } from "expo-router/unstable-native-tabs";
 import { BlurView } from "expo-blur";
-import { Platform, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View, ActivityIndicator, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { useApp } from "@/contexts/AppContext";
@@ -104,7 +104,13 @@ function ClassicTabLayout() {
 export default function TabLayout() {
   const { profile, profileLoading } = useApp();
 
-  if (profileLoading) return null;
+  if (profileLoading) return (
+    <View style={loadingStyles.container}>
+      <Text style={loadingStyles.title}>RiceQual</Text>
+      <Text style={loadingStyles.subtitle}>Rice Quality Assessment</Text>
+      <ActivityIndicator size="large" color="#FFFFFF" style={{ marginTop: 24 }} />
+    </View>
+  );
   if (!profile) return <Redirect href="/signup" />;
 
   if (isLiquidGlassAvailable()) {
@@ -112,3 +118,24 @@ export default function TabLayout() {
   }
   return <ClassicTabLayout />;
 }
+
+const loadingStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: {
+    fontSize: 32,
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
+  },
+  subtitle: {
+    fontSize: 14,
+    fontFamily: 'Inter_400Regular',
+    color: 'rgba(255,255,255,0.8)',
+    marginTop: 6,
+  },
+});

@@ -1,7 +1,15 @@
-import { ScanResult, getGradeColor } from './classification';
+import { ScanResult } from './classification';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system';
 import { Share, Platform } from 'react-native';
+
+function escapeCsvField(value: string | number): string {
+  const str = String(value);
+  if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
 
 export function formatResultText(scan: ScanResult): string {
   const d = scan.derived;
@@ -83,10 +91,10 @@ export async function exportCSV(scans: ScanResult[]): Promise<void> {
       m.cielabA,
       m.cielabB,
       s.modelVersion,
-    ].join(',');
+    ].map(escapeCsvField).join(',');
   });
 
-  const csv = [headers.join(','), ...rows].join('\n');
+  const csv = [headers.map(escapeCsvField).join(','), ...rows].join('\n');
 
   if (Platform.OS === 'web') {
     await Share.share({ message: csv, title: 'RiceQual Scan History' });

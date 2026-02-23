@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useMemo, ReactNode, useCallback } from 'react';
-import { UserProfile, getProfile, saveProfile, clearProfile, getScans, saveScan } from '@/lib/storage';
+import { UserProfile, getProfile, saveProfile, clearProfile, getScans, saveScan, deleteScan, clearAllScans } from '@/lib/storage';
 import { ScanResult } from '@/lib/classification';
 
 interface AppContextValue {
@@ -10,6 +10,8 @@ interface AppContextValue {
   setUserProfile: (profile: UserProfile) => Promise<void>;
   logout: () => Promise<void>;
   addScan: (scan: ScanResult) => Promise<void>;
+  removeScan: (id: string) => Promise<void>;
+  clearScans: () => Promise<void>;
   getScanById: (id: string) => ScanResult | undefined;
   refreshScans: () => Promise<void>;
 }
@@ -58,6 +60,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const removeScan = useCallback(async (id: string) => {
+    await deleteScan(id);
+    setScans(prev => prev.filter(s => s.id !== id));
+  }, []);
+
+  const clearScans = useCallback(async () => {
+    await clearAllScans();
+    setScans([]);
+  }, []);
+
   const getScanByIdFn = useCallback((id: string) => {
     return scans.find(s => s.id === id);
   }, [scans]);
@@ -75,9 +87,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setUserProfile,
     logout,
     addScan,
+    removeScan,
+    clearScans,
     getScanById: getScanByIdFn,
     refreshScans,
-  }), [profile, profileLoading, scans, scansLoading, setUserProfile, logout, addScan, getScanByIdFn, refreshScans]);
+  }), [profile, profileLoading, scans, scansLoading, setUserProfile, logout, addScan, removeScan, clearScans, getScanByIdFn, refreshScans]);
 
   return (
     <AppContext.Provider value={value}>

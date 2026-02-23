@@ -4,7 +4,7 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppInsets } from '@/lib/useAppInsets';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
@@ -12,6 +12,7 @@ import * as Haptics from 'expo-haptics';
 import Colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import { analyzeImage } from '@/lib/analysis';
+import { RiceType } from '@/lib/onnxInference';
 
 interface CapturedImage {
   uri: string;
@@ -19,14 +20,13 @@ interface CapturedImage {
 }
 
 export default function CaptureScreen() {
-  const insets = useSafeAreaInsets();
+  const { topInset, bottomInset } = useAppInsets();
   const { addScan } = useApp();
   const [images, setImages] = useState<CapturedImage[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
+  const [riceType, setRiceType] = useState<RiceType>('White');
   const idCounter = useRef(0);
-  const webTopInset = Platform.OS === 'web' ? 67 : 0;
-  const webBottomInset = Platform.OS === 'web' ? 34 : 0;
 
   const selectedImage = images.find(i => i.id === selectedId);
 
@@ -67,10 +67,13 @@ export default function CaptureScreen() {
   }
 
   function removeImage(id: string) {
-    setImages(prev => prev.filter(i => i.id !== id));
-    if (selectedId === id) {
-      setSelectedId(images.length > 1 ? images.find(i => i.id !== id)?.id || null : null);
-    }
+    setImages(prev => {
+      const filtered = prev.filter(i => i.id !== id);
+      if (selectedId === id) {
+        setSelectedId(filtered.length > 0 ? filtered[0].id : null);
+      }
+      return filtered;
+    });
   }
 
   async function handleAnalyze() {
@@ -89,9 +92,11 @@ export default function CaptureScreen() {
           latitude = loc.coords.latitude;
           longitude = loc.coords.longitude;
         }
-      } catch {}
+      } catch (locErr) {
+        console.warn('Geo-tagging unavailable:', locErr);
+      }
 
-      const scan = await analyzeImage(selectedImage.uri, latitude, longitude);
+      const scan = await analyzeImage(selectedImage.uri, latitude, longitude, riceType);
       await addScan(scan);
 
       if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -105,10 +110,10 @@ export default function CaptureScreen() {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + webTopInset }]}>
+    <View style={[styles.container, { paddingTop: topInset }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + webBottomInset }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + bottomInset }]}
       >
         <Text style={styles.title}>Capture Sample</Text>
 
@@ -138,6 +143,8 @@ export default function CaptureScreen() {
             style={({ pressed }) => [styles.captureBtn, pressed && { opacity: 0.8, transform: [{ scale: 0.97 }] }]}
             onPress={takePhoto}
             testID="camera-button"
+            accessibilityRole="button"
+            accessibilityLabel="Take photo of rice sample"
           >
             <View style={styles.captureBtnIcon}>
               <Ionicons name="camera" size={26} color={Colors.primary} />
@@ -148,6 +155,8 @@ export default function CaptureScreen() {
             style={({ pressed }) => [styles.captureBtn, pressed && { opacity: 0.8, transform: [{ scale: 0.97 }] }]}
             onPress={pickFromGallery}
             testID="gallery-button"
+            accessibilityRole="button"
+            accessibilityLabel="Select image from gallery"
           >
             <View style={styles.captureBtnIcon}>
               <Ionicons name="images" size={26} color={Colors.primary} />
@@ -167,6 +176,8 @@ export default function CaptureScreen() {
                   key={img.id}
                   style={[styles.thumbnail, selectedId === img.id && styles.thumbnailSelected]}
                   onPress={() => { setSelectedId(img.id); if (Platform.OS !== 'web') Haptics.selectionAsync(); }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Select image ${images.indexOf(img) + 1}${selectedId === img.id ? ', currently selected' : ''}`}
                 >
                   <Image source={{ uri: img.uri }} style={styles.thumbnailImage} contentFit="cover" />
                   {selectedId === img.id ? (
@@ -178,6 +189,8 @@ export default function CaptureScreen() {
                     style={styles.removeBadge}
                     onPress={(e) => { e.stopPropagation(); removeImage(img.id); }}
                     hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove image ${images.indexOf(img) + 1}`}
                   >
                     <Ionicons name="close-circle" size={20} color={Colors.error} />
                   </Pressable>
@@ -205,6 +218,33 @@ export default function CaptureScreen() {
         ) : null}
 
         {selectedImage ? (
+          <View style={styles.riceTypeSection}>
+            <Text style={styles.sectionLabel}>Rice Type</Text>
+            <View style={styles.riceTypePills}>
+              {(['Paddy', 'White', 'Brown'] as RiceType[]).map((type) => (
+                <Pressable
+                  key={type}
+                  style={[styles.riceTypePill, riceType === type && styles.riceTypePillActive]}
+                  onPress={() => { setRiceType(type); if (Platform.OS !== 'web') Haptics.selectionAsync(); }}
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${type} rice`}
+                  accessibilityState={{ selected: riceType === type }}
+                >
+                  <MaterialCommunityIcons
+                    name={type === 'Paddy' ? 'grass' : type === 'White' ? 'grain' : 'barley'}
+                    size={18}
+                    color={riceType === type ? Colors.surface : Colors.textSecondary}
+                  />
+                  <Text style={[styles.riceTypePillText, riceType === type && styles.riceTypePillTextActive]}>
+                    {type}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
+        {selectedImage ? (
           <Pressable
             style={({ pressed }) => [
               styles.analyzeButton,
@@ -214,6 +254,8 @@ export default function CaptureScreen() {
             onPress={handleAnalyze}
             disabled={analyzing}
             testID="analyze-button"
+            accessibilityRole="button"
+            accessibilityLabel={analyzing ? 'Analyzing rice sample' : 'Analyze selected rice sample'}
           >
             {analyzing ? (
               <ActivityIndicator color={Colors.surface} size="small" />
@@ -395,6 +437,39 @@ const styles = StyleSheet.create({
   analyzeText: {
     fontSize: 17,
     fontFamily: 'Inter_600SemiBold',
+    color: Colors.surface,
+  },
+  riceTypeSection: {
+    marginTop: 16,
+    marginBottom: 4,
+  },
+  riceTypePills: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 8,
+  },
+  riceTypePill: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: Colors.surface,
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+  },
+  riceTypePillActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  riceTypePillText: {
+    fontSize: 13,
+    fontFamily: 'Inter_500Medium',
+    color: Colors.textSecondary,
+  },
+  riceTypePillTextActive: {
     color: Colors.surface,
   },
 });

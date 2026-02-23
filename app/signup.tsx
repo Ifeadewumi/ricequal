@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  View, Text, TextInput, Pressable, ScrollView, StyleSheet, Platform, Switch,
+  View, Text, TextInput, Pressable, StyleSheet, Platform, Switch,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import * as Haptics from 'expo-haptics';
 import Colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import { UserProfile } from '@/lib/storage';
+import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 
 const ROLES: UserProfile['role'][] = ['Farmer', 'Trader', 'Miller', 'Quality Inspector', 'Other'];
 
@@ -59,7 +60,7 @@ export default function SignUpScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + webTopInset }]}>
-      <ScrollView
+      <KeyboardAwareScrollViewCompat
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -82,7 +83,8 @@ export default function SignUpScreen() {
               value={fullName}
               onChangeText={(t) => { setFullName(t); if (errors.name) setErrors(prev => ({ ...prev, name: undefined })); }}
               autoCapitalize="words"
-              testID="name-input"
+              accessibilityLabel="Enter your full name"
+              testID="fullname-input"
             />
             {errors.name ? <Text style={styles.errorText}>{errors.name}</Text> : null}
           </View>
@@ -96,6 +98,9 @@ export default function SignUpScreen() {
                   style={[styles.roleChip, role === r && styles.roleChipActive]}
                   onPress={() => { setRole(r); if (errors.role) setErrors(prev => ({ ...prev, role: undefined })); if (Platform.OS !== 'web') Haptics.selectionAsync(); }}
                   testID={`role-${r}`}
+                  accessibilityRole="radio"
+                  accessibilityLabel={r}
+                  accessibilityState={{ selected: role === r }}
                 >
                   <Text style={[styles.roleText, role === r && styles.roleTextActive]}>{r}</Text>
                 </Pressable>
@@ -112,6 +117,7 @@ export default function SignUpScreen() {
               placeholderTextColor={Colors.textTertiary}
               value={organisation}
               onChangeText={setOrganisation}
+              accessibilityLabel="Enter your organisation name, optional"
               testID="org-input"
             />
           </View>
@@ -130,6 +136,7 @@ export default function SignUpScreen() {
                 trackColor={{ false: Colors.border, true: Colors.primaryLight }}
                 thumbColor={disclaimerAccepted ? Colors.primary : Colors.textTertiary}
                 testID="disclaimer-switch"
+                accessibilityLabel="Disclaimer acceptance switch"
               />
             </View>
             {errors.disclaimer ? <Text style={styles.errorText}>{errors.disclaimer}</Text> : null}
@@ -144,14 +151,16 @@ export default function SignUpScreen() {
           ]}
           onPress={handleSubmit}
           disabled={submitting}
-          testID="submit-button"
+          testID="signup-button"
+          accessibilityRole="button"
+          accessibilityLabel="Create profile and get started"
         >
           <Text style={styles.submitText}>{submitting ? 'Setting up...' : 'Get Started'}</Text>
           {!submitting && <Ionicons name="arrow-forward" size={20} color={Colors.surface} />}
         </Pressable>
 
         <View style={{ height: insets.bottom + 20 }} />
-      </ScrollView>
+      </KeyboardAwareScrollViewCompat>
     </View>
   );
 }
