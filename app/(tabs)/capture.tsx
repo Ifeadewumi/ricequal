@@ -67,10 +67,13 @@ export default function CaptureScreen() {
   }
 
   function removeImage(id: string) {
-    setImages(prev => prev.filter(i => i.id !== id));
-    if (selectedId === id) {
-      setSelectedId(images.length > 1 ? images.find(i => i.id !== id)?.id || null : null);
-    }
+    setImages(prev => {
+      const filtered = prev.filter(i => i.id !== id);
+      if (selectedId === id) {
+        setSelectedId(filtered.length > 0 ? filtered[0].id : null);
+      }
+      return filtered;
+    });
   }
 
   async function handleAnalyze() {
@@ -89,7 +92,7 @@ export default function CaptureScreen() {
           latitude = loc.coords.latitude;
           longitude = loc.coords.longitude;
         }
-      } catch {}
+      } catch { }
 
       const scan = await analyzeImage(selectedImage.uri, latitude, longitude);
       await addScan(scan);
