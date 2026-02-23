@@ -1,0 +1,175 @@
+{
+  "model_version": "UNIDO_FINAL1_v1",
+  "backbone": "convnextv2_nano.fcmae_ft_in22k_in1k",
+  "preprocessing": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "max_pixel_value": 255.0,
+    "interpolation": "area",
+    "note": "Resize to input_width x input_height, then normalize: (pixel/255 - mean) / std"
+  },
+  "comment_vocabulary": {
+    "Paddy": 0,
+    "White": 1,
+    "Brown": 2
+  },
+  "models": [
+    {
+      "filename": "model1.onnx",
+      "targets": [
+        "Red_Count",
+        "Yellow_Count"
+      ],
+      "target_order_note": "Output tensor columns match this target order",
+      "input_width": 1024,
+      "input_height": 1024,
+      "num_comments": 3,
+      "decode": {
+        "Red_Count": {
+          "type": "count",
+          "log1p": true,
+          "mean": 2.325859546661377,
+          "std": 1.264814019203186
+        },
+        "Yellow_Count": {
+          "type": "count",
+          "log1p": true,
+          "mean": 2.596067190170288,
+          "std": 2.068727970123291
+        }
+      }
+    },
+    {
+      "filename": "model2.onnx",
+      "targets": [
+        "Chalky_Count",
+        "Green_Count"
+      ],
+      "target_order_note": "Output tensor columns match this target order",
+      "input_width": 1024,
+      "input_height": 1024,
+      "num_comments": 3,
+      "decode": {
+        "Chalky_Count": {
+          "type": "count",
+          "log1p": true,
+          "mean": 4.102563858032227,
+          "std": 3.1971936225891113
+        },
+        "Green_Count": {
+          "type": "count",
+          "log1p": true,
+          "mean": 1.534168004989624,
+          "std": 2.332834243774414
+        }
+      }
+    },
+    {
+      "filename": "model3.onnx",
+      "targets": [
+        "Broken_Count",
+        "Long_Count",
+        "Black_Count",
+        "Count"
+      ],
+      "target_order_note": "Output tensor columns match this target order",
+      "input_width": 1024,
+      "input_height": 1024,
+      "num_comments": 3,
+      "decode": {
+        "Broken_Count": {
+          "type": "count",
+          "log1p": true,
+          "mean": 5.888639450073242,
+          "std": 0.6144247055053711
+        },
+        "Long_Count": {
+          "type": "count",
+          "log1p": true,
+          "mean": 6.157194137573242,
+          "std": 0.7429965138435364
+        },
+        "Black_Count": {
+          "type": "count",
+          "log1p": true,
+          "mean": 5.9069952964782715,
+          "std": 1.0532121658325195
+        },
+        "Count": {
+          "type": "count",
+          "log1p": true,
+          "mean": 7.200652122497559,
+          "std": 0.22896438837051392
+        }
+      }
+    },
+    {
+      "filename": "model4.onnx",
+      "targets": [
+        "Medium_Count",
+        "WK_Length_Average",
+        "WK_Width_Average",
+        "WK_LW_Ratio_Average",
+        "Average_L",
+        "Average_a",
+        "Average_b"
+      ],
+      "target_order_note": "Output tensor columns match this target order",
+      "input_width": 1024,
+      "input_height": 1024,
+      "num_comments": 3,
+      "decode": {
+        "Medium_Count": {
+          "type": "count",
+          "log1p": true,
+          "mean": 0.39002856612205505,
+          "std": 0.6227511763572693
+        },
+        "WK_Length_Average": {
+          "type": "continuous",
+          "log1p": false,
+          "mean": 7.657093524932861,
+          "std": 1.2133855819702148
+        },
+        "WK_Width_Average": {
+          "type": "continuous",
+          "log1p": false,
+          "mean": 2.555799961090088,
+          "std": 0.3733218014240265
+        },
+        "WK_LW_Ratio_Average": {
+          "type": "continuous",
+          "log1p": false,
+          "mean": 3.076493501663208,
+          "std": 0.33960777521133423
+        },
+        "Average_L": {
+          "type": "continuous",
+          "log1p": false,
+          "mean": 64.25581359863281,
+          "std": 6.512415409088135
+        },
+        "Average_a": {
+          "type": "continuous",
+          "log1p": false,
+          "mean": 2.7736399173736572,
+          "std": 5.463089942932129
+        },
+        "Average_b": {
+          "type": "continuous",
+          "log1p": false,
+          "mean": 15.335559844970703,
+          "std": 14.581610679626465
+        }
+      }
+    }
+  ]
+}
