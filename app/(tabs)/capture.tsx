@@ -12,6 +12,7 @@ import * as Haptics from 'expo-haptics';
 import Colors from '@/constants/colors';
 import { useApp } from '@/contexts/AppContext';
 import { analyzeImage } from '@/lib/analysis';
+import { RiceType } from '@/lib/onnxInference';
 
 interface CapturedImage {
   uri: string;
@@ -24,6 +25,7 @@ export default function CaptureScreen() {
   const [images, setImages] = useState<CapturedImage[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
+  const [riceType, setRiceType] = useState<RiceType>('White');
   const idCounter = useRef(0);
 
   const selectedImage = images.find(i => i.id === selectedId);
@@ -94,7 +96,7 @@ export default function CaptureScreen() {
         console.warn('Geo-tagging unavailable:', locErr);
       }
 
-      const scan = await analyzeImage(selectedImage.uri, latitude, longitude);
+      const scan = await analyzeImage(selectedImage.uri, latitude, longitude, riceType);
       await addScan(scan);
 
       if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -212,6 +214,33 @@ export default function CaptureScreen() {
             <MaterialCommunityIcons name="grain" size={48} color={Colors.textTertiary} />
             <Text style={styles.emptyTitle}>No images captured</Text>
             <Text style={styles.emptyText}>Take a photo or pick from gallery to begin analysis</Text>
+          </View>
+        ) : null}
+
+        {selectedImage ? (
+          <View style={styles.riceTypeSection}>
+            <Text style={styles.sectionLabel}>Rice Type</Text>
+            <View style={styles.riceTypePills}>
+              {(['Paddy', 'White', 'Brown'] as RiceType[]).map((type) => (
+                <Pressable
+                  key={type}
+                  style={[styles.riceTypePill, riceType === type && styles.riceTypePillActive]}
+                  onPress={() => { setRiceType(type); if (Platform.OS !== 'web') Haptics.selectionAsync(); }}
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${type} rice`}
+                  accessibilityState={{ selected: riceType === type }}
+                >
+                  <MaterialCommunityIcons
+                    name={type === 'Paddy' ? 'grass' : type === 'White' ? 'grain' : 'barley'}
+                    size={18}
+                    color={riceType === type ? Colors.surface : Colors.textSecondary}
+                  />
+                  <Text style={[styles.riceTypePillText, riceType === type && styles.riceTypePillTextActive]}>
+                    {type}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
         ) : null}
 
@@ -408,6 +437,39 @@ const styles = StyleSheet.create({
   analyzeText: {
     fontSize: 17,
     fontFamily: 'Inter_600SemiBold',
+    color: Colors.surface,
+  },
+  riceTypeSection: {
+    marginTop: 16,
+    marginBottom: 4,
+  },
+  riceTypePills: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 8,
+  },
+  riceTypePill: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: Colors.surface,
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+  },
+  riceTypePillActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  riceTypePillText: {
+    fontSize: 13,
+    fontFamily: 'Inter_500Medium',
+    color: Colors.textSecondary,
+  },
+  riceTypePillTextActive: {
     color: Colors.surface,
   },
 });

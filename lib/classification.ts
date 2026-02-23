@@ -36,7 +36,7 @@ export interface ScanResult {
   modelVersion: string;
 }
 
-export const MODEL_VERSION = 'UNIDO-AR-v1.0-Stub (ONNX models pending)';
+export const MODEL_VERSION = 'UNIDO_FINAL1_v1';
 
 export function classifyMillingGrade(brokenPct: number): DerivedClassifications['millingGrade'] {
   if (brokenPct < 5) return 'Premium';
