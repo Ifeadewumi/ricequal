@@ -1,6 +1,6 @@
 import { View, Text, Pressable, StyleSheet, Platform, ScrollView } from 'react-native';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppInsets } from '@/lib/useAppInsets';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import Colors from '@/constants/colors';
@@ -8,20 +8,18 @@ import { useApp } from '@/contexts/AppContext';
 import { getGradeColor } from '@/lib/classification';
 
 export default function HomeScreen() {
-  const insets = useSafeAreaInsets();
+  const { topInset, bottomInset } = useAppInsets();
   const { profile, scans } = useApp();
-  const webTopInset = Platform.OS === 'web' ? 67 : 0;
-  const webBottomInset = Platform.OS === 'web' ? 34 : 0;
 
   const firstName = profile?.fullName?.split(' ')[0] || 'User';
   const recentScans = scans.slice(0, 3);
   const totalScans = scans.length;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + webTopInset }]}>
+    <View style={[styles.container, { paddingTop: topInset }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + webBottomInset }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + bottomInset }]}
       >
         <View style={styles.greetingSection}>
           <View>

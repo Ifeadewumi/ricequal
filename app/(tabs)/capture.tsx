@@ -4,7 +4,7 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppInsets } from '@/lib/useAppInsets';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
@@ -19,14 +19,12 @@ interface CapturedImage {
 }
 
 export default function CaptureScreen() {
-  const insets = useSafeAreaInsets();
+  const { topInset, bottomInset } = useAppInsets();
   const { addScan } = useApp();
   const [images, setImages] = useState<CapturedImage[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const idCounter = useRef(0);
-  const webTopInset = Platform.OS === 'web' ? 67 : 0;
-  const webBottomInset = Platform.OS === 'web' ? 34 : 0;
 
   const selectedImage = images.find(i => i.id === selectedId);
 
@@ -110,10 +108,10 @@ export default function CaptureScreen() {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + webTopInset }]}>
+    <View style={[styles.container, { paddingTop: topInset }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + webBottomInset }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + bottomInset }]}
       >
         <Text style={styles.title}>Capture Sample</Text>
 

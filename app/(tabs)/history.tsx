@@ -1,7 +1,7 @@
 import { View, Text, Pressable, StyleSheet, Platform, FlatList, Alert } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppInsets } from '@/lib/useAppInsets';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import Colors from '@/constants/colors';
@@ -10,10 +10,8 @@ import { ScanResult, getGradeColor } from '@/lib/classification';
 import { exportCSV } from '@/lib/export';
 
 export default function HistoryScreen() {
-  const insets = useSafeAreaInsets();
+  const { topInset, bottomInset } = useAppInsets();
   const { scans, removeScan, clearScans } = useApp();
-  const webTopInset = Platform.OS === 'web' ? 67 : 0;
-  const webBottomInset = Platform.OS === 'web' ? 34 : 0;
 
   async function handleExport() {
     if (scans.length === 0) {
@@ -97,7 +95,7 @@ export default function HistoryScreen() {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + webTopInset }]}>
+    <View style={[styles.container, { paddingTop: topInset }]}>
       <View style={styles.header}>
         <Text style={styles.title}>Scan History</Text>
         <Pressable
@@ -125,7 +123,7 @@ export default function HistoryScreen() {
         renderItem={renderScanItem}
         contentContainerStyle={[
           styles.listContent,
-          { paddingBottom: 100 + webBottomInset },
+          { paddingBottom: 100 + bottomInset },
           scans.length === 0 ? { flex: 1 } : undefined,
         ]}
         showsVerticalScrollIndicator={false}
