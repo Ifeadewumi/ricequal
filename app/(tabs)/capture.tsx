@@ -92,7 +92,9 @@ export default function CaptureScreen() {
           latitude = loc.coords.latitude;
           longitude = loc.coords.longitude;
         }
-      } catch { }
+      } catch (locErr) {
+        console.warn('Geo-tagging unavailable:', locErr);
+      }
 
       const scan = await analyzeImage(selectedImage.uri, latitude, longitude);
       await addScan(scan);

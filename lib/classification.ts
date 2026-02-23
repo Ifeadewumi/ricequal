@@ -108,5 +108,9 @@ export function getGradeColor(grade: DerivedClassifications['millingGrade']): st
     case 'Grade 2': return '#F59E0B';
     case 'Grade 3': return '#DC2626';
     case 'Below Grade': return '#6B7280';
+    default: {
+      const _exhaustiveCheck: never = grade;
+      return '#6B7280';
+    }
   }
 }
