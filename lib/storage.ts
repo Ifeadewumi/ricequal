@@ -8,7 +8,7 @@ const MAX_SCANS = 100;
 
 // --- Zod Schemas ---
 
-const userProfileSchema = z.object({
+export const userProfileSchema = z.object({
   fullName: z.string(),
   role: z.enum(['Farmer', 'Trader', 'Miller', 'Quality Inspector', 'Other']),
   organisation: z.string(),
@@ -17,7 +17,7 @@ const userProfileSchema = z.object({
 
 export type UserProfile = z.infer<typeof userProfileSchema>;
 
-const rawMetricsSchema = z.object({
+export const rawMetricsSchema = z.object({
   totalGrains: z.number(),
   brokenGrains: z.number(),
   longGrains: z.number(),
@@ -35,7 +35,7 @@ const rawMetricsSchema = z.object({
   cielabB: z.number(),
 });
 
-const derivedClassificationsSchema = z.object({
+export const derivedClassificationsSchema = z.object({
   millingGrade: z.enum(['Premium', 'Grade 1', 'Grade 2', 'Grade 3', 'Below Grade']),
   grainShape: z.enum(['Bold', 'Medium', 'Slender']),
   grainLengthClass: z.enum(['Long Grain', 'Medium Grain', 'Short', 'Mixed']),
@@ -44,7 +44,7 @@ const derivedClassificationsSchema = z.object({
   defectFlags: z.array(z.string()),
 });
 
-const scanResultSchema = z.object({
+export const scanResultSchema = z.object({
   id: z.string(),
   imageUri: z.string(),
   timestamp: z.string(),

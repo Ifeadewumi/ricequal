@@ -1,5 +1,5 @@
 import { InferenceSession, Tensor } from 'onnxruntime-react-native';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { Asset } from 'expo-asset';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import * as jpeg from 'jpeg-js';
@@ -114,14 +114,14 @@ function normalizeToFloat32CHW(rgb: Uint8Array, width: number, height: number): 
 
 // --- Step 4: Decode target values ---
 
-interface DecodeParams {
+export interface DecodeParams {
     type: string;
     log1p: boolean;
     mean: number;
     std: number;
 }
 
-function decodeTarget(rawValue: number, params: DecodeParams): number {
+export function decodeTarget(rawValue: number, params: DecodeParams): number {
     // Unstandardize: raw * std + mean
     let value = rawValue * params.std + params.mean;
 

@@ -1,9 +1,9 @@
 import { ScanResult } from './classification';
 import * as Sharing from 'expo-sharing';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { Share, Platform } from 'react-native';
 
-function escapeCsvField(value: string | number): string {
+export function escapeCsvField(value: string | number): string {
   const str = String(value);
   if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
     return `"${str.replace(/"/g, '""')}"`;
